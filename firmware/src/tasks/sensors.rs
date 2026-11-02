@@ -218,6 +218,14 @@ pub async fn sensor_task(
                 "Black reference captured: R={}, G={}, B={}",
                 spectral.red.white, spectral.green.white, spectral.blue.white
             );
+            if spectral.red.white >= 120.0
+                || spectral.green.white >= 120.0
+                || spectral.blue.white >= 120.0
+            {
+                warn!(
+                    "Black reference contains stray light and will be ignored as dark floor - reseat the black filament and capture again"
+                );
+            }
             DATA_UPDATE_CHANNEL.publish_immediate(crate::DataUpdate::BlackRef(BlackReference {
                 r: spectral.red.white,
                 g: spectral.green.white,
@@ -285,14 +293,28 @@ pub async fn sensor_task(
             &rgb_multipliers,
         );
         info!(
-            "td: {} (raw {}), hex: #{}, transmittance: ({}, {}, {})",
-            result.td, result.raw_td, result.hex_color, t.0, t.1, t.2
+            "td: {} (raw {}), hex: #{}, transmittance: ({}, {}, {}), leak: {}, signal: {}",
+            result.td,
+            result.raw_td,
+            result.hex_color,
+            t.0,
+            t.1,
+            t.2,
+            result.leak_counts,
+            result.signal_counts
         );
+        if !result.reliable {
+            warn!(
+                "Stray light dominates (leak {} vs signal {} counts): reseat the filament",
+                result.leak_counts, result.signal_counts
+            );
+        }
 
         mm_data_pub.send(Some(MeasurementData {
             td: result.td,
             buf_count: Some(r_white_buf.len() as u32),
             hex_color: Some(result.hex_color),
+            reliable: result.reliable,
         }));
     }
 }

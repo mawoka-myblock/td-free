@@ -15,7 +15,7 @@ pub const SENSOR_IT: IntegrationTime = IntegrationTime::_100ms;
 /// window that started *before* the change, mixing old and new
 /// illumination. With a median of 3 samples only the first can be
 /// affected, which the median filters out.
-pub const SETTLE_MS: u64 = 150;
+pub const SETTLE_MS: u64 = 200;
 
 /// Delay between samples. Must exceed the integration time so that
 /// consecutive samples come from *independent* integration windows -

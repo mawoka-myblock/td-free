@@ -1,5 +1,3 @@
-opencode -s ses_eeea170f0ffeTvjjMf0spo0cMp
-
 # Td-Free
 
 A free and open source device to measure the td value of your filaments.

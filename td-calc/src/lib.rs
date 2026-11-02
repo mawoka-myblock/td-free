@@ -299,4 +299,180 @@ mod tests {
         let legacy_td = td_from_transmittance(t, (1.0, 1.0, 1.0));
         assert!(legacy_td > 0.0);
     }
+
+    mod live {
+        use super::*;
+        use crate::optics::{
+            ChannelBaselines, DualReading, MeasurementResult, SpectralReadings,
+        };
+
+        /// Boot baselines seen in the live serial logs (R at level 224, G/B at 255).
+        fn boot(r: f32, g: f32, b: f32) -> ChannelBaselines {
+            ChannelBaselines {
+                dark: 10.0,
+                red: r,
+                green: g,
+                blue: b,
+                red_level: 224,
+                green_level: 255,
+                blue_level: 255,
+                detect_level: 96,
+                detect_baseline: 54749.0,
+            }
+        }
+
+        pub(super) fn boot_a() -> ChannelBaselines {
+            boot(53086.0, 54231.0, 53273.0)
+        }
+        pub(super) fn boot_b() -> ChannelBaselines {
+            boot(53587.0, 54024.0, 52904.0)
+        }
+        /// Derived from the logged transmittance values (R, B); G approximated.
+        pub(super) fn boot_c() -> ChannelBaselines {
+            boot(48373.0, 49000.0, 49036.0)
+        }
+
+        /// Black reference captured on the device (`Black reference captured: R=18, G=18, B=12`).
+        pub(super) const BLACK: BlackReference = BlackReference {
+            r: 18.0,
+            g: 18.0,
+            b: 12.0,
+        };
+
+        pub(super) type Sample = (
+            &'static str,
+            fn() -> ChannelBaselines,
+            (f32, f32),
+            (f32, f32),
+            (f32, f32),
+        );
+
+        pub(super) fn eval(s: &Sample) -> MeasurementResult {
+            let (_, base, r, g, b) = s;
+            let baselines = base();
+            let sr = SpectralReadings::from_baseline_levels(
+                DualReading::new(r.0, r.1),
+                DualReading::new(g.0, g.1),
+                DualReading::new(b.0, b.1),
+                &baselines,
+            );
+            evaluate_measurement(
+                &sr,
+                &baselines,
+                &BLACK,
+                &AlgoAdjustment::default(),
+                &RGBMultipliers::default(),
+            )
+        }
+
+        /// `(name, boot, (r_als, r_white), (g_als, g_white), (b_als, b_white))`
+        pub(super) const TIGHT_BLACK: &[Sample] = &[
+            ("black ref capture", boot_b, (6.0, 18.0), (26.0, 18.0), (14.0, 12.0)),
+            ("black", boot_b, (7.5, 23.0), (26.5, 18.0), (14.5, 15.0)),
+            ("black", boot_b, (8.0, 24.0), (28.5, 18.5), (16.5, 15.5)),
+            ("black", boot_c, (7.5, 22.0), (27.5, 18.0), (15.5, 14.0)),
+        ];
+
+        pub(super) const TIGHT_RED: &[Sample] = &[
+            ("red", boot_a, (15.0, 43.0), (22.0, 16.0), (17.0, 12.0)),
+            ("red", boot_a, (14.0, 42.0), (20.0, 12.0), (28.0, 26.0)),
+            ("red", boot_b, (17.5, 50.5), (32.0, 19.5), (21.5, 20.5)),
+            ("red", boot_b, (16.5, 48.0), (30.0, 20.5), (22.0, 21.0)),
+            ("red", boot_c, (17.0, 47.5), (27.5, 17.5), (18.5, 16.5)),
+            ("red", boot_c, (16.0, 45.0), (27.0, 16.5), (18.0, 15.5)),
+        ];
+
+        /// Light leaking past the filament dominates these readings.
+        pub(super) const LEAKY: &[Sample] = &[
+            ("black leaky", boot_b, (83.5, 219.0), (282.5, 135.0), (818.5, 837.0)),
+            ("black leaky", boot_b, (86.0, 220.0), (286.0, 136.0), (820.0, 837.5)),
+            ("black leaky", boot_b, (75.5, 198.0), (247.0, 117.5), (727.5, 736.5)),
+            ("red leaky", boot_b, (40.0, 109.0), (133.5, 66.5), (363.0, 364.5)),
+            ("red leaky", boot_b, (44.5, 113.5), (144.0, 67.5), (422.0, 414.0)),
+            ("red leaky", boot_b, (45.0, 113.5), (145.0, 68.0), (454.5, 447.5)),
+        ];
+
+        /// `(sample, expected td, expected rgb)`
+        pub(super) const TRANSMISSIVE: &[(Sample, f32, (u8, u8, u8))] = &[
+            (("lime", boot_b, (101.0, 257.5), (524.5, 272.0), (706.0, 718.0)), 2.3, (213, 215, 1)),
+            (("yellow", boot_b, (789.5, 2004.5), (434.5, 265.0), (314.0, 321.0)), 4.3, (255, 232, 0)),
+            (("magenta", boot_b, (2054.5, 5204.0), (222.5, 124.0), (929.0, 1208.0)), 7.8, (217, 59, 144)),
+        ];
+
+        /// Tightly seated teal (TD 0.6): only 3–4 counts above the black
+        /// reference, i.e. inside the spread of repeated black insertions.
+        pub(super) const TEAL_AT_NOISE_FLOOR: Sample =
+            ("teal", boot_b, (5.0, 18.0), (33.0, 21.0), (18.0, 16.0));
+    }
+
+    #[test]
+    fn live_tight_black_is_black() {
+        for s in live::TIGHT_BLACK {
+            let r = live::eval(s);
+            assert_eq!(r.rgb, (0, 0, 0), "{}: got #{}", s.0, r.hex_color);
+            assert!(r.td <= 0.11, "{}: td {:.2}", s.0, r.td);
+            assert!(r.reliable, "{}: should be reliable", s.0);
+        }
+    }
+
+    #[test]
+    fn live_tight_red_is_red() {
+        for s in live::TIGHT_RED {
+            let r = live::eval(s);
+            let dist = calculate_rgb_distance(r.rgb, (214, 2, 18));
+            assert!(dist <= 35.0, "{}: got #{} (dist {:.1})", s.0, r.hex_color, dist);
+            assert!((r.td - 1.0).abs() <= 0.35, "{}: td {:.2}", s.0, r.td);
+            assert!(r.reliable, "{}: should be reliable", s.0);
+        }
+    }
+
+    #[test]
+    fn live_leaky_readings_are_flagged() {
+        for s in live::LEAKY {
+            let r = live::eval(s);
+            assert!(
+                !r.reliable,
+                "{}: leak {:.0} vs signal {:.0} must be flagged unreliable",
+                s.0, r.leak_counts, r.signal_counts
+            );
+        }
+    }
+
+    #[test]
+    fn live_transmissive_filaments() {
+        for (s, exp_td, exp_rgb) in live::TRANSMISSIVE {
+            let r = live::eval(s);
+            assert!(r.reliable, "{}: should be reliable", s.0);
+            assert!((r.td - exp_td).abs() <= 0.35, "{}: td {:.2} vs {:.2}", s.0, r.td, exp_td);
+            let dist = calculate_rgb_distance(r.rgb, *exp_rgb);
+            assert!(dist <= 40.0, "{}: got #{} (dist {:.1})", s.0, r.hex_color, dist);
+        }
+    }
+
+    /// The RED and Teal sessions in logged_data.txt were recorded with a
+    /// leaky seating (300+ counts of blue leak vs ~15–30 counts of signal).
+    #[test]
+    fn logged_red_and_teal_are_leak_dominated() {
+        let ds = parse_logged_data(LOGGED_DATA);
+        for session in &ds.sessions {
+            let readings = session
+                .combined_spectral_readings(255, SampleAggregation::SettledMedian)
+                .unwrap();
+            let res = evaluate_measurement(
+                &readings,
+                &session.baselines,
+                &BlackReference::default(),
+                &AlgoAdjustment::default(),
+                &RGBMultipliers::default(),
+            );
+            let leak_dominated = matches!(session.ground_truth.name.as_str(), "RED" | "Teal");
+            assert_eq!(res.reliable, !leak_dominated, "{}", session.ground_truth.name);
+        }
+    }
+
+    #[test]
+    fn live_teal_tight_is_below_detection_limit() {
+        let r = live::eval(&live::TEAL_AT_NOISE_FLOOR);
+        assert_eq!(r.rgb, (0, 0, 0));
+    }
 }

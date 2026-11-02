@@ -13,7 +13,7 @@ pub struct WifiCreds {
     pub password: heapless::String<64>,
 }
 
-#[derive(Debug, Clone, Format, Serialize, Deserialize, Copy)]
+#[derive(Debug, Clone, Format, Serialize, Deserialize)]
 pub struct Settings {
     /// in %
     pub led_brightness: u8,

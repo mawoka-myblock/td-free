@@ -57,6 +57,9 @@ pub struct MeasurementData {
     td: f32,
     hex_color: Option<String<6>>,
     buf_count: Option<u32>,
+    /// `false` when stray light leaking past the filament dominates the
+    /// reading (filament not seated properly).
+    reliable: bool,
 }
 
 fn serialize_td<S>(value: &f32, serializer: S) -> Result<S::Ok, S::Error>

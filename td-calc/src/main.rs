@@ -230,7 +230,7 @@ fn main() {
             lvl
         );
         println!(
-            "{:<10} | {:>7} {:>7} {:>7} {:>7} | {:<9} {:<9} {:<9} {:>7} | {:>14}",
+            "{:<10} | {:>7} {:>7} {:>7} {:>7} | {:<9} {:<9} {:<9} {:>7} | {:>14} | {:<20}",
             "Filament",
             "Exp TD",
             "New TD",
@@ -240,9 +240,10 @@ fn main() {
             "New Hex",
             "Old Hex",
             "RGB Err",
-            "Sweep 0 / 1 TD"
+            "Sweep 0 / 1 TD",
+            "Reliable (leak/sig)"
         );
-        println!("{}", "-".repeat(106));
+        println!("{}", "-".repeat(129));
 
         let mut td_sq_err = 0.0f32;
         let mut td_old_sq_err = 0.0f32;
@@ -314,7 +315,7 @@ fn main() {
             };
 
             println!(
-                "{:<10} | {:>7} {:>7.2} {:>7} {:>7.2} | {:<9} #{:<8} #{:02X}{:02X}{:02X}   {:>7} | {:>14}",
+                "{:<10} | {:>7} {:>7.2} {:>7} {:>7.2} | {:<9} #{:<8} #{:02X}{:02X}{:02X}   {:>7} | {:>14} | {:<5} ({:.0}/{:.0})",
                 session.ground_truth.name,
                 exp_td_str,
                 res.td,
@@ -326,7 +327,10 @@ fn main() {
                 old_rgb.1,
                 old_rgb.2,
                 rgb_err_str,
-                sw_tds.join(" / ")
+                sw_tds.join(" / "),
+                if res.reliable { "yes" } else { "NO" },
+                res.leak_counts,
+                res.signal_counts
             );
         }
 
@@ -338,7 +342,7 @@ fn main() {
             } else {
                 0.0
             };
-            println!("{}", "-".repeat(106));
+            println!("{}", "-".repeat(129));
             println!(
                 "Summary (lvl {}): TD RMS Error = {:.3} (was {:.3} in old algo) | Mean RGB Euclidean Distance = {:.1}",
                 lvl, rms_new, rms_old, mean_rgb

@@ -74,17 +74,17 @@ pub fn auto_calibrate_spectral(
     rgb_multipliers.td_reference = td_value;
     rgb_multipliers.brightness = 1.0;
     rgb_multipliers.red = if base_rgb.0 > 0 {
-        (command_data.target_r as f32 / base_rgb.0 as f32).clamp(0.05, 5.0)
+        (command_data.target_r as f32 / base_rgb.0 as f32).clamp(0.05, 12.0)
     } else {
         1.0
     };
     rgb_multipliers.green = if base_rgb.1 > 0 {
-        (command_data.target_g as f32 / base_rgb.1 as f32).clamp(0.05, 5.0)
+        (command_data.target_g as f32 / base_rgb.1 as f32).clamp(0.05, 12.0)
     } else {
         1.0
     };
     rgb_multipliers.blue = if base_rgb.2 > 0 {
-        (command_data.target_b as f32 / base_rgb.2 as f32).clamp(0.05, 5.0)
+        (command_data.target_b as f32 / base_rgb.2 as f32).clamp(0.05, 12.0)
     } else {
         1.0
     };
