@@ -76,7 +76,36 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "annular_width|156000000|45500000|18a34605-6d1d-459f-a690-7ba69a931271|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "lib_footprint_issues|116125000|18075000|53c023e1-0f06-4dd9-8fa6-c4c1e4114ab8|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "malformed_courtyard|147191900|36893601|fa938512-de98-4bb5-b831-894459ead54e|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "malformed_courtyard|147191900|38406401|fa938512-de98-4bb5-b831-894459ead54e|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "malformed_courtyard|149808100|36893601|fa938512-de98-4bb5-b831-894459ead54e|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "malformed_courtyard|149808100|38406401|fa938512-de98-4bb5-b831-894459ead54e|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "padstack|156000000|45500000|18a34605-6d1d-459f-a690-7ba69a931271|00000000-0000-0000-0000-000000000000",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -179,6 +208,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -190,6 +220,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -201,6 +232,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -306,24 +338,16 @@
     "meta": {
       "version": 5
     },
-    "net_colors": null,
-    "netclass_assignments": null,
+    "net_colors": {},
+    "netclass_assignments": {},
     "netclass_patterns": [
       {
         "netclass": "Default",
-        "pattern": "Net-(J2-CC1)"
+        "pattern": "/SDA2"
       },
       {
         "netclass": "Default",
-        "pattern": "/MM_RGB"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "slash"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "GND"
+        "pattern": "unconnected-(D1-DOUT-Pad2)"
       },
       {
         "netclass": "Default",
@@ -331,7 +355,67 @@
       },
       {
         "netclass": "Default",
+        "pattern": "slash"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "/MM_RGB"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "Net-(J3-Pin_1)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "unconnected-(U5-NC-Pad9)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "Net-(J2-CC1)"
+      },
+      {
+        "netclass": "Default",
         "pattern": "unconnected-(U5-D2--Pad5)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "/SCL2"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "unconnected-(U5-NC-Pad7)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "Net-(J2-CC2)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "unconnected-(U5-NC-Pad6)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "unconnected-(U1-GPIO9-Pad8)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "/SCL1"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "Net-(J3-Pin_3)"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "/USB_D+"
+      },
+      {
+        "netclass": "Default",
+        "pattern": "VBUS"
       },
       {
         "netclass": "Default",
@@ -347,27 +431,11 @@
       },
       {
         "netclass": "Default",
-        "pattern": "/SCL2"
+        "pattern": "/USB_D-"
       },
       {
         "netclass": "Default",
-        "pattern": "unconnected-(U5-NC-Pad9)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(J3-Pin_3)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "unconnected-(U5-D2+-Pad4)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/SCL1"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "unconnected-(D1-DOUT-Pad2)"
+        "pattern": "Net-(J3-Pin_4)"
       },
       {
         "netclass": "Default",
@@ -375,43 +443,7 @@
       },
       {
         "netclass": "Default",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "unconnected-(U5-NC-Pad6)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "unconnected-(U5-NC-Pad7)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/USB_D+"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/USB_D-"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "unconnected-(U1-GPIO9-Pad8)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(J2-CC2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(J3-Pin_1)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/SDA2"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(J3-Pin_4)"
+        "pattern": "unconnected-(U5-D2+-Pad4)"
       }
     ]
   },
@@ -419,8 +451,9 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "/var/home/mawoka/Downloads/td-free-gerber/main/",
       "specctra_dsn": "",
+      "step": "",
       "vrml": ""
     },
     "page_layout_descr_file": ""

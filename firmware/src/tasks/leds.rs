@@ -52,12 +52,9 @@ pub async fn status_led_task(mut led: LedAdapter) {
     let mut measurement = measurement_sub.get().await;
     let mut wifi = wifi_sub.get().await;
     let mut client = client_sub.get().await;
-    led.write(brightness(
-        [RGB8::new(255, 255, 0)].into_iter(),
-        brightness_pct,
-    ))
-    .await
-    .unwrap();
+    led.write(brightness([RGB8::new(255, 255, 0)].into_iter(), 0))
+        .await
+        .unwrap();
 
     info!("Status LED task running");
     loop {
@@ -65,7 +62,7 @@ pub async fn status_led_task(mut led: LedAdapter) {
         let color = resolve_color(wifi, measurement, client);
         let brightness_val = (brightness_pct as u32 * 255 / 100) as u8;
         info!("Setting led: R: {} G: {}, B: {}", color.r, color.g, color.b);
-        led.write(gamma(brightness([color].into_iter(), brightness_val)))
+        led.write(gamma(brightness([color].into_iter(), 0)))
             .await
             .unwrap();
         embassy_futures::select::select4(
