@@ -62,7 +62,7 @@ pub async fn status_led_task(mut led: LedAdapter) {
         let color = resolve_color(wifi, measurement, client);
         let brightness_val = (brightness_pct as u32 * 255 / 100) as u8;
         info!("Setting led: R: {} G: {}, B: {}", color.r, color.g, color.b);
-        led.write(gamma(brightness([color].into_iter(), 0)))
+        led.write(gamma(brightness([color].into_iter(), brightness_val)))
             .await
             .unwrap();
         embassy_futures::select::select4(
