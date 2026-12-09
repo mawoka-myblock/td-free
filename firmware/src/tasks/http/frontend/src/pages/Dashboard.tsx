@@ -70,6 +70,15 @@ export function DashboardPage({ setPage }: { setPage: (page: Pages) => void }) {
 					<ConfidenceBar sampleCount={measurement?.buf_count} />
 				</div>
 			)}
+			{measurement &&
+				measurement !== "no_filament" &&
+				measurement.reliable === false && (
+					<p class="text-amber-500 font-sans text-sm text-center mx-auto lg:w-2/3 w-full">
+						Light is leaking past the filament, so this reading is
+						not reliable. Reinsert the filament and press it down
+						into the channel.
+					</p>
+				)}
 			<SpoolmanSave
 				td={
 					measurement && measurement !== "no_filament"

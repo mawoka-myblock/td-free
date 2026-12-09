@@ -37,6 +37,7 @@ export type MeasurementData = {
 	td: string;
 	hex_color?: string;
 	buf_count?: number;
+	reliable?: boolean;
 };
 export type MeasurementChanged = "no_filament" | MeasurementData;
 
